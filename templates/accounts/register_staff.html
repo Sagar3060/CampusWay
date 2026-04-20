@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Registration - CampusWay{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2><i class="fas fa-chalkboard-teacher"></i> Staff Registration</h2>
+                <p>Register as staff/faculty to create and manage campus events</p>
+            </div>
+            
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="form-errors">
+                    <p>Please correct the errors below:</p>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label for="id_username">Username *</label>
+                    <input type="text" name="username" id="id_username" class="form-control" 
+                           value="{{ form.username.value|default:'' }}" required
+                           placeholder="Choose a username">
+                    {% if form.username.errors %}
+                        <div class="error-text">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_email">Email Address *</label>
+                        <input type="email" name="email" id="id_email" class="form-control" 
+                               value="{{ form.email.value|default:'' }}" required
+                               placeholder="faculty.email@campus.edu">
+                        {% if form.email.errors %}
+                            <div class="error-text">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_phone_number">Phone Number *</label>
+                        <input type="tel" name="phone_number" id="id_phone_number" class="form-control" 
+                               value="{{ form.phone_number.value|default:'' }}" required
+                               placeholder="+91 9876543210">
+                        {% if form.phone_number.errors %}
+                            <div class="error-text">{{ form.phone_number.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_designation">Designation *</label>
+                        <select name="designation" id="id_designation" class="form-control" required>
+                            <option value="">Select Designation</option>
+                            <option value="Professor" {% if form.designation.value == "Professor" %}selected{% endif %}>Professor</option>
+                            <option value="Associate Professor" {% if form.designation.value == "Associate Professor" %}selected{% endif %}>Associate Professor</option>
+                            <option value="Assistant Professor" {% if form.designation.value == "Assistant Professor" %}selected{% endif %}>Assistant Professor</option>
+                            <option value="Lecturer" {% if form.designation.value == "Lecturer" %}selected{% endif %}>Lecturer</option>
+                            <option value="Head of Department" {% if form.designation.value == "Head of Department" %}selected{% endif %}>Head of Department</option>
+                            <option value="Dean" {% if form.designation.value == "Dean" %}selected{% endif %}>Dean</option>
+                            <option value="Coordinator" {% if form.designation.value == "Coordinator" %}selected{% endif %}>Coordinator</option>
+                            <option value="Staff Advisor" {% if form.designation.value == "Staff Advisor" %}selected{% endif %}>Staff Advisor</option>
+                            <option value="Event Manager" {% if form.designation.value == "Event Manager" %}selected{% endif %}>Event Manager</option>
+                            <option value="Other" {% if form.designation.value == "Other" %}selected{% endif %}>Other</option>
+                        </select>
+                        {% if form.designation.errors %}
+                            <div class="error-text">{{ form.designation.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_department">Department *</label>
+                        <select name="department" id="id_department" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <option value="Computer Science" {% if form.department.value == "Computer Science" %}selected{% endif %}>Computer Science</option>
+                            <option value="Electronics" {% if form.department.value == "Electronics" %}selected{% endif %}>Electronics</option>
+                            <option value="Mechanical" {% if form.department.value == "Mechanical" %}selected{% endif %}>Mechanical</option>
+                            <option value="Civil" {% if form.department.value == "Civil" %}selected{% endif %}>Civil</option>
+                            <option value="Electrical" {% if form.department.value == "Electrical" %}selected{% endif %}>Electrical</option>
+                            <option value="Information Technology" {% if form.department.value == "Information Technology" %}selected{% endif %}>Information Technology</option>
+                            <option value="Business Administration" {% if form.department.value == "Business Administration" %}selected{% endif %}>Business Administration</option>
+                            <option value="Commerce" {% if form.department.value == "Commerce" %}selected{% endif %}>Commerce</option>
+                            <option value="Arts" {% if form.department.value == "Arts" %}selected{% endif %}>Arts</option>
+                            <option value="Science" {% if form.department.value == "Science" %}selected{% endif %}>Science</option>
+                            <option value="Administration" {% if form.department.value == "Administration" %}selected{% endif %}>Administration</option>
+                            <option value="Student Affairs" {% if form.department.value == "Student Affairs" %}selected{% endif %}>Student Affairs</option>
+                        </select>
+                        {% if form.department.errors %}
+                            <div class="error-text">{{ form.department.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_staff_id">Staff ID (Optional)</label>
+                    <input type="text" name="staff_id" id="id_staff_id" class="form-control" 
+                           value="{{ form.staff_id.value|default:'' }}"
+                           placeholder="e.g., STAFF2023001">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_password1">Password *</label>
+                        <div class="password-input">
+                            <input type="password" name="password1" id="id_password1" class="form-control" 
+                                   required placeholder="Create a secure password">
+                            <button type="button" class="toggle-password" onclick="togglePassword('id_password1')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-hints">
+                            <p class="hint-title">Password must contain:</p>
+                            <ul class="hint-list">
+                                <li id="length-hint"><i class="fas fa-times"></i> At least 8 characters</li>
+                                <li id="lowercase-hint"><i class="fas fa-times"></i> One lowercase letter</li>
+                                <li id="uppercase-hint"><i class="fas fa-times"></i> One uppercase letter</li>
+                                <li id="number-hint"><i class="fas fa-times"></i> One number</li>
+                                <li id="special-hint"><i class="fas fa-times"></i> One special character</li>
+                            </ul>
+                        </div>
+                        {% if form.password1.errors %}
+                            <div class="error-text">{{ form.password1.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_password2">Confirm Password *</label>
+                        <div class="password-input">
+                            <input type="password" name="password2" id="id_password2" class="form-control" 
+                                   required placeholder="Confirm your password">
+                            <button type="button" class="toggle-password" onclick="togglePassword('id_password2')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div id="password-match" class="match-status"></div>
+                        {% if form.password2.errors %}
+                            <div class="error-text">{{ form.password2.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group terms">
+                    <label class="checkbox">
+                        <input type="checkbox" name="terms" required>
+                        <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                    </label>
+                </div>
+                
+                <div class="form-group note">
+                    <div class="note-box">
+                        <i class="fas fa-info-circle"></i>
+                        <p><strong>Note:</strong> Staff accounts require admin approval before you can create events. You'll be notified via email once your account is approved.</p>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Register as Staff
+                </button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+            
+            <div class="auth-footer">
+                <a href="{% url 'login' %}" class="btn-secondary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Sign In Instead
+                </a>
+                <p class="back-link">
+                    <a href="{% url 'register' %}"><i class="fas fa-arrow-left"></i> Back to Role Selection</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.password-hints {
+    margin-top: 8px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid var(--primary);
+}
+
+.hint-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark);
+    font-size: 0.9rem;
+}
+
+.hint-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.hint-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.hint-list li i {
+    font-size: 0.8rem;
+}
+
+.hint-list li.valid {
+    color: #28a745;
+}
+
+.hint-list li.valid i {
+    content: "\f00c";
+}
+
+.match-status {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    min-height: 20px;
+}
+
+.match-status.valid {
+    color: #28a745;
+}
+
+.match-status.invalid {
+    color: #dc3545;
+}
+
+.note-box {
+    padding: 12px;
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 6px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.note-box i {
+    color: #856404;
+    margin-top: 2px;
+}
+
+.note-box p {
+    margin: 0;
+    color: #856404;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+</style>
+
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = field.parentNode.querySelector('i');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+function validatePassword(password) {
+    const checks = {
+        length: password.length >= 8,
+        lowercase: /[a-z]/.test(password),
+        uppercase: /[A-Z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password)
+    };
+    
+    return checks;
+}
+
+function updateHint(elementId, check, hintText) {
+    const element = document.getElementById(elementId);
+    const icon = element.querySelector('i');
+    
+    if (check) {
+        element.classList.add('valid');
+        icon.classList.remove('fa-times');
+        icon.classList.add('fa-check');
+    } else {
+        element.classList.remove('valid');
+        icon.classList.remove('fa-check');
+        icon.classList.add('fa-times');
+    }
+}
+
+function checkPasswordMatch() {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    const matchStatus = document.getElementById('password-match');
+    
+    if (password1 && password2) {
+        if (password1 === password2) {
+            matchStatus.textContent = '✓ Passwords match';
+            matchStatus.className = 'match-status valid';
+            return true;
+        } else {
+            matchStatus.textContent = '✗ Passwords do not match';
+            matchStatus.className = 'match-status invalid';
+            return false;
+        }
+    } else {
+        matchStatus.textContent = '';
+        matchStatus.className = 'match-status';
+        return false;
+    }
+}
+
+// Password strength checking
+document.getElementById('id_password1').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const checks = validatePassword(password);
+    
+    updateHint('length-hint', checks.length, 'At least 8 characters');
+    updateHint('lowercase-hint', checks.lowercase, 'One lowercase letter');
+    updateHint('uppercase-hint', checks.uppercase, 'One uppercase letter');
+    updateHint('number-hint', checks.number, 'One number');
+    updateHint('special-hint', checks.special, 'One special character');
+    
+    // Also check password match
+    checkPasswordMatch();
+});
+
+// Check password match on both fields
+document.getElementById('id_password2').addEventListener('input', checkPasswordMatch);
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    const checks = validatePassword(password1);
+    
+    let isValid = true;
+    let errorMessage = '';
+    
+    if (!checks.length) errorMessage += '• Password must be at least 8 characters\n';
+    if (!checks.lowercase) errorMessage += '• Password must contain at least one lowercase letter\n';
+    if (!checks.uppercase) errorMessage += '• Password must contain at least one uppercase letter\n';
+    if (!checks.number) errorMessage += '• Password must contain at least one number\n';
+    if (!checks.special) errorMessage += '• Password must contain at least one special character\n';
+    
+    if (password1 !== password2) {
+        errorMessage += '• Passwords do not match\n';
+        isValid = false;
+    }
+    
+    if (errorMessage) {
+        e.preventDefault();
+        alert('Please fix the following errors:\n\n' + errorMessage);
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}

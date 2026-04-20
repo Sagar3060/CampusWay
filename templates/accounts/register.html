@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - CampusWay{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Join CampusWay</h2>
+                <p>Select your role to continue registration</p>
+            </div>
+            
+            <div class="role-selection">
+                <!-- Student Card -->
+                <div class="role-card student-card">
+                    <div class="role-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="role-content">
+                        <h3>Student</h3>
+                        <p class="role-description">Join events, workshops, and campus activities. Perfect for students who want to participate in campus life.</p>
+                        <ul class="role-features">
+                            <li><i class="fas fa-check"></i> Register for events</li>
+                            <li><i class="fas fa-check"></i> Track participation</li>
+                            <li><i class="fas fa-check"></i> Earn certificates</li>
+                            <li><i class="fas fa-check"></i> Get recommendations</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'register_student' %}" class="btn-role student">
+                        <i class="fas fa-user-plus"></i> Register as Student
+                    </a>
+                </div>
+                
+                <!-- Staff Card -->
+                <div class="role-card staff-card">
+                    <div class="role-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="role-content">
+                        <h3>Staff/Faculty</h3>
+                        <p class="role-description">Create and manage events for students. For faculty, staff, and event organizers.</p>
+                        <ul class="role-features">
+                            <li><i class="fas fa-check"></i> Create events</li>
+                            <li><i class="fas fa-check"></i> Manage registrations</li>
+                            <li><i class="fas fa-check"></i> Upload event materials</li>
+                            <li><i class="fas fa-check"></i> Send notifications</li>
+                        </ul>
+                        <div class="role-note">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Requires admin approval</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'register_staff' %}" class="btn-role staff">
+                        <i class="fas fa-user-plus"></i> Register as Staff
+                    </a>
+                </div>
+                
+                <!-- Admin Card -->
+                <div class="role-card admin-card">
+                    <div class="role-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="role-content">
+                        <h3>Administrator</h3>
+                        <p class="role-description">Manage the entire platform. For system administrators and platform managers.</p>
+                        <ul class="role-features">
+                            <li><i class="fas fa-check"></i> Full system access</li>
+                            <li><i class="fas fa-check"></i> Manage all users</li>
+                            <li><i class="fas fa-check"></i> Approve staff accounts</li>
+                            <li><i class="fas fa-check"></i> System configuration</li>
+                        </ul>
+                        <div class="role-note">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Requires verification</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'register_admin' %}" class="btn-role admin">
+                        <i class="fas fa-user-plus"></i> Register as Admin
+                    </a>
+                </div>
+            </div>
+            
+            <div class="role-comparison">
+                <h4><i class="fas fa-balance-scale"></i> Role Comparison</h4>
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Student</th>
+                                <th>Staff</th>
+                                <th>Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Create Events</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Register for Events</td>
+                                <td><i class="fas fa-check"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Manage Users</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>View Analytics</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check limited"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>System Settings</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+            
+            <div class="auth-footer">
+                <a href="{% url 'login' %}" class="btn-secondary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Sign In to Existing Account
+                </a>
+                <p class="help-text">
+                    <i class="fas fa-question-circle"></i>
+                    Need help choosing a role? <a href="#contact">Contact support</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.role-selection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+.role-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.role-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+.student-card {
+    border-color: #4361ee;
+}
+
+.staff-card {
+    border-color: #7209b7;
+}
+
+.admin-card {
+    border-color: #f72585;
+}
+
+.role-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+}
+
+.student-card .role-icon {
+    background: linear-gradient(135deg, #4361ee, #3a56d4);
+    color: white;
+}
+
+.staff-card .role-icon {
+    background: linear-gradient(135deg, #7209b7, #560bad);
+    color: white;
+}
+
+.admin-card .role-icon {
+    background: linear-gradient(135deg, #f72585, #b5179e);
+    color: white;
+}
+
+.role-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--dark);
+}
+
+.role-description {
+    color: var(--gray);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.role-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem 0;
+}
+
+.role-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    color: var(--dark);
+    font-size: 0.95rem;
+}
+
+.role-features li i {
+    color: #28a745;
+    font-size: 0.9rem;
+}
+
+.role-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #fff3cd;
+    border-radius: 6px;
+    margin: 1rem 0;
+    color: #856404;
+    font-size: 0.9rem;
+}
+
+.role-note i {
+    font-size: 1rem;
+}
+
+.btn-role {
+    display: block;
+    padding: 1rem;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: auto;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.btn-role i {
+    margin-right: 0.5rem;
+}
+
+.btn-role.student {
+    background: #4361ee;
+    color: white;
+}
+
+.btn-role.student:hover {
+    background: #3a56d4;
+    transform: translateY(-2px);
+}
+
+.btn-role.staff {
+    background: #7209b7;
+    color: white;
+}
+
+.btn-role.staff:hover {
+    background: #560bad;
+    transform: translateY(-2px);
+}
+
+.btn-role.admin {
+    background: #f72585;
+    color: white;
+}
+
+.btn-role.admin:hover {
+    background: #b5179e;
+    transform: translateY(-2px);
+}
+
+.role-comparison {
+    margin: 3rem 0;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+.role-comparison h4 {
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.comparison-table {
+    overflow-x: auto;
+}
+
+.comparison-table table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.comparison-table th {
+    background: var(--primary);
+    color: white;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.comparison-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.comparison-table tr:last-child td {
+    border-bottom: none;
+}
+
+.comparison-table td:first-child {
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.comparison-table i.fa-check {
+    color: #28a745;
+}
+
+.comparison-table i.fa-times {
+    color: #dc3545;
+}
+
+.comparison-table i.fa-check.limited {
+    color: #ffc107;
+}
+
+.help-text {
+    text-align: center;
+    margin-top: 1rem;
+    color: var(--gray);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.help-text a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.help-text a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .role-selection {
+        grid-template-columns: 1fr;
+    }
+    
+    .comparison-table {
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

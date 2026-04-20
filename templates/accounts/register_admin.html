@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Registration - CampusWay{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2><i class="fas fa-user-shield"></i> Admin Registration</h2>
+                <p>Register as administrator to manage the entire platform</p>
+                <div class="admin-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Admin registration requires verification. Your account will be reviewed.</span>
+                </div>
+            </div>
+            
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="form-errors">
+                    <p>Please correct the errors below:</p>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label for="id_username">Username *</label>
+                    <input type="text" name="username" id="id_username" class="form-control" 
+                           value="{{ form.username.value|default:'' }}" required
+                           placeholder="Choose an admin username">
+                    {% if form.username.errors %}
+                        <div class="error-text">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_email">Official Email *</label>
+                        <input type="email" name="email" id="id_email" class="form-control" 
+                               value="{{ form.email.value|default:'' }}" required
+                               placeholder="admin@campusway.edu">
+                        <small class="form-text">Use your official institutional email</small>
+                        {% if form.email.errors %}
+                            <div class="error-text">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_phone_number">Phone Number *</label>
+                        <input type="tel" name="phone_number" id="id_phone_number" class="form-control" 
+                               value="{{ form.phone_number.value|default:'' }}" required
+                               placeholder="+91 9876543210">
+                        {% if form.phone_number.errors %}
+                            <div class="error-text">{{ form.phone_number.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_department">Department *</label>
+                        <select name="department" id="id_department" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <option value="Administration" {% if form.department.value == "Administration" %}selected{% endif %}>Administration</option>
+                            <option value="IT Department" {% if form.department.value == "IT Department" %}selected{% endif %}>IT Department</option>
+                            <option value="Student Affairs" {% if form.department.value == "Student Affairs" %}selected{% endif %}>Student Affairs</option>
+                            <option value="Academic Office" {% if form.department.value == "Academic Office" %}selected{% endif %}>Academic Office</option>
+                            <option value="Event Management" {% if form.department.value == "Event Management" %}selected{% endif %}>Event Management</option>
+                            <option value="System Administration" {% if form.department.value == "System Administration" %}selected{% endif %}>System Administration</option>
+                        </select>
+                        {% if form.department.errors %}
+                            <div class="error-text">{{ form.department.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_admin_id">Admin ID (Optional)</label>
+                        <input type="text" name="admin_id" id="id_admin_id" class="form-control" 
+                               value="{{ form.admin_id.value|default:'' }}"
+                               placeholder="e.g., ADMIN001">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_position">Position *</label>
+                    <input type="text" name="position" id="id_position" class="form-control" 
+                           value="{{ form.position.value|default:'' }}" required
+                           placeholder="e.g., System Administrator, Event Coordinator">
+                    {% if form.position.errors %}
+                        <div class="error-text">{{ form.position.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_password1">Admin Password *</label>
+                        <div class="password-input">
+                            <input type="password" name="password1" id="id_password1" class="form-control" 
+                                   required placeholder="Create a strong admin password">
+                            <button type="button" class="toggle-password" onclick="togglePassword('id_password1')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-requirements">
+                            <p><strong>Admin Password Requirements:</strong></p>
+                            <ul>
+                                <li>Minimum 12 characters</li>
+                                <li>Uppercase and lowercase letters</li>
+                                <li>At least one number</li>
+                                <li>At least one special character</li>
+                                <li>Should not contain common words</li>
+                            </ul>
+                        </div>
+                        {% if form.password1.errors %}
+                            <div class="error-text">{{ form.password1.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_password2">Confirm Password *</label>
+                        <div class="password-input">
+                            <input type="password" name="password2" id="id_password2" class="form-control" 
+                                   required placeholder="Confirm admin password">
+                            <button type="button" class="toggle-password" onclick="togglePassword('id_password2')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div id="admin-password-match" class="match-status"></div>
+                        {% if form.password2.errors %}
+                            <div class="error-text">{{ form.password2.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_security_question">Security Question *</label>
+                    <select name="security_question" id="id_security_question" class="form-control" required>
+                        <option value="">Select a security question</option>
+                        <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                        <option value="What was the name of your first pet?">What was the name of your first pet?</option>
+                        <option value="What elementary school did you attend?">What elementary school did you attend?</option>
+                        <option value="What is the name of the town where you were born?">What is the name of the town where you were born?</option>
+                        <option value="What was your childhood nickname?">What was your childhood nickname?</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_security_answer">Security Answer *</label>
+                    <input type="text" name="security_answer" id="id_security_answer" class="form-control" 
+                           required placeholder="Answer to security question">
+                </div>
+                
+                <div class="form-group terms">
+                    <label class="checkbox">
+                        <input type="checkbox" name="terms" required>
+                        <span>I agree to the <a href="#">Terms of Service</a>, <a href="#">Privacy Policy</a>, and <a href="#">Admin Agreement</a></span>
+                    </label>
+                </div>
+                
+                <div class="form-group terms">
+                    <label class="checkbox">
+                        <input type="checkbox" name="admin_terms" required>
+                        <span>I understand that as an admin, I will have access to sensitive data and agree to maintain confidentiality</span>
+                    </label>
+                </div>
+                
+                <div class="admin-note">
+                    <h4><i class="fas fa-shield-alt"></i> Admin Account Verification</h4>
+                    <p>After registration, your account will be reviewed by the system administrator. You will receive an email once your account is activated. This process may take 24-48 hours.</p>
+                </div>
+                
+                <button type="submit" class="btn-primary btn-full admin-submit">
+                    <i class="fas fa-user-shield"></i> Submit Admin Registration
+                </button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+            
+            <div class="auth-footer">
+                <a href="{% url 'login' %}" class="btn-secondary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Sign In Instead
+                </a>
+                <p class="back-link">
+                    <a href="{% url 'register' %}"><i class="fas fa-arrow-left"></i> Back to Role Selection</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.admin-warning {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 6px;
+    padding: 10px 15px;
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #856404;
+}
+
+.admin-warning i {
+    font-size: 1.2rem;
+}
+
+.password-requirements {
+    margin-top: 10px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+.password-requirements p {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark);
+    font-size: 0.9rem;
+}
+
+.password-requirements ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.password-requirements li {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 4px;
+    padding-left: 20px;
+    position: relative;
+}
+
+.password-requirements li:before {
+    content: "•";
+    position: absolute;
+    left: 8px;
+    color: var(--primary);
+}
+
+.admin-note {
+    background: #e7f3ff;
+    border: 1px solid #b3d7ff;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.admin-note h4 {
+    color: #004085;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-note p {
+    color: #004085;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.admin-submit {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    border: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 1rem;
+}
+
+.admin-submit:hover {
+    background: linear-gradient(135deg, #3a56d4 0%, #2d0685 100%);
+    transform: translateY(-2px);
+}
+</style>
+
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = field.parentNode.querySelector('i');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+function validateAdminPassword(password) {
+    const requirements = {
+        length: password.length >= 12,
+        lowercase: /[a-z]/.test(password),
+        uppercase: /[A-Z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password),
+        commonWords: !/(password|123456|admin|qwerty)/i.test(password)
+    };
+    
+    return requirements;
+}
+
+function checkAdminPasswordMatch() {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    const matchStatus = document.getElementById('admin-password-match');
+    
+    if (password1 && password2) {
+        if (password1 === password2) {
+            matchStatus.textContent = '✓ Passwords match';
+            matchStatus.className = 'match-status valid';
+            return true;
+        } else {
+            matchStatus.textContent = '✗ Passwords do not match';
+            matchStatus.className = 'match-status invalid';
+            return false;
+        }
+    } else {
+        matchStatus.textContent = '';
+        matchStatus.className = 'match-status';
+        return false;
+    }
+}
+
+// Password strength checking for admin
+document.getElementById('id_password1').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const requirements = validateAdminPassword(password);
+    
+    // Update UI with requirement checks
+    const requirementElements = document.querySelectorAll('.password-requirements li');
+    
+    // This is a simplified version - you can expand this to show checkmarks
+    checkAdminPasswordMatch();
+});
+
+// Check password match on both fields
+document.getElementById('id_password2').addEventListener('input', checkAdminPasswordMatch);
+
+// Form validation for admin registration
+document.querySelector('form').addEventListener('submit', function(e) {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    const requirements = validateAdminPassword(password1);
+    const adminTerms = document.querySelector('input[name="admin_terms"]');
+    
+    let isValid = true;
+    let errorMessage = '';
+    
+    if (!requirements.length) errorMessage += '• Password must be at least 12 characters\n';
+    if (!requirements.lowercase) errorMessage += '• Password must contain at least one lowercase letter\n';
+    if (!requirements.uppercase) errorMessage += '• Password must contain at least one uppercase letter\n';
+    if (!requirements.number) errorMessage += '• Password must contain at least one number\n';
+    if (!requirements.special) errorMessage += '• Password must contain at least one special character\n';
+    if (!requirements.commonWords) errorMessage += '• Password should not contain common words\n';
+    
+    if (password1 !== password2) {
+        errorMessage += '• Passwords do not match\n';
+        isValid = false;
+    }
+    
+    if (!adminTerms.checked) {
+        errorMessage += '• You must agree to the admin confidentiality agreement\n';
+        isValid = false;
+    }
+    
+    if (errorMessage) {
+        e.preventDefault();
+        alert('Admin Registration Requirements:\n\n' + errorMessage);
+        return false;
+    }
+    
+    // Additional confirmation for admin registration
+    if (!confirm('⚠️ ADMIN REGISTRATION CONFIRMATION\n\nAre you sure you want to register as an administrator?\n\nAdmin accounts have full system access and require verification.')) {
+        e.preventDefault();
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}

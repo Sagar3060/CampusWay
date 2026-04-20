@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - CampusWay{% endblock %}
+
+{% block content %}
+<div class="events-page">
+    <!-- Hero Section for Events -->
+    <section class="events-hero">
+        <div class="container">
+            <h1>Discover Campus Events</h1>
+            <p>Explore workshops, seminars, cultural events, and more happening on campus</p>
+            
+            <!-- Search and Filter -->
+            <div class="events-filter">
+                <form method="GET" class="filter-form">
+                    <div class="search-box">
+                        <input type="text" name="query" placeholder="Search events..." value="{{ form.query.value|default:'' }}">
+                        <button type="submit"><i class="fas fa-search"></i></button>
+                    </div>
+                    
+                    <div class="filter-options">
+                        <select name="category" class="filter-select">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if form.category.value == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        
+                        <select name="date_range" class="filter-select">
+                            <option value="all" {% if form.date_range.value == 'all' %}selected{% endif %}>All Dates</option>
+                            <option value="today" {% if form.date_range.value == 'today' %}selected{% endif %}>Today</option>
+                            <option value="week" {% if form.date_range.value == 'week' %}selected{% endif %}>This Week</option>
+                            <option value="month" {% if form.date_range.value == 'month' %}selected{% endif %}>This Month</option>
+                            <option value="upcoming" {% if form.date_range.value == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                        </select>
+                        
+                        <select name="sort_by" class="filter-select">
+                            <option value="date" {% if form.sort_by.value == 'date' %}selected{% endif %}>Date (Nearest)</option>
+                            <option value="-date" {% if form.sort_by.value == '-date' %}selected{% endif %}>Date (Farthest)</option>
+                            <option value="title" {% if form.sort_by.value == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                            <option value="-title" {% if form.sort_by.value == '-title' %}selected{% endif %}>Title (Z-A)</option>
+                            <option value="popular" {% if form.sort_by.value == 'popular' %}selected{% endif %}>Most Popular</option>
+                        </select>
+                        
+                        <button type="submit" class="btn-filter">Filter</button>
+                        <a href="{% url 'event_list' %}" class="btn-clear">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Events -->
+    {% if featured_events %}
+    <section class="featured-events">
+        <div class="container">
+            <h2 class="section-title">Featured Events</h2>
+            <div class="featured-grid">
+                {% for event in featured_events %}
+                <div class="featured-card">
+                    <div class="featured-image">
+                        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                        <span class="featured-badge">Featured</span>
+                    </div>
+                    <div class="featured-content">
+                        <span class="event-category">{{ event.category.name }}</span>
+                        <h3>{{ event.title }}</h3>
+                        <p>{{ event.description|truncatewords:20 }}</p>
+                        <div class="event-meta">
+                            <span><i class="far fa-calendar"></i> {{ event.date|date:"M d, Y" }}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> {{ event.location }}</span>
+                        </div>
+                        <div class="event-stats">
+                            <div class="progress-bar">
+                    <div class="progress-fill" style="width: '{{ event.registration_percentage }}%';"></div>
+                            </div>
+                            <span>{{ event.current_participants }} / {{ event.max_participants }} registered</span>
+                        </div>
+                        <a href="{% url 'event_detail' event.slug %}" class="btn-view">View Details</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- All Events Grid -->
+    <section class="all-events">
+        <div class="container">
+            <div class="events-header">
+                <h2>All Events</h2>
+                {% if user.is_authenticated and user.role in 'staff,admin' %}
+                <a href="{% url 'create_event' %}" class="btn-create">
+                    <i class="fas fa-plus"></i> Create Event
+                </a>
+                {% endif %}
+            </div>
+            
+            {% if events %}
+            <div class="events-grid">
+                {% for event in events %}
+                <div class="event-card">
+                    <div class="event-image">
+                        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                        {% if event.is_featured %}
+                        <span class="featured-tag">Featured</span>
+                        {% endif %}
+                        <span class="status-badge status-{{ event.status }}">{{ event.status|title }}</span>
+                    </div>
+                    <div class="event-content">
+                        <div class="event-header">
+                            <span class="event-category">{{ event.category.name }}</span>
+                            <span class="event-price">
+                                {% if event.price > 0 %}
+                                ₹{{ event.price }}
+                                {% else %}
+                                Free
+                                {% endif %}
+                            </span>
+                        </div>
+                        <h3 class="event-title">{{ event.title }}</h3>
+                        <p class="event-desc">{{ event.description|truncatewords:15 }}</p>
+                        
+                        <div class="event-meta">
+                            <span><i class="far fa-calendar"></i> {{ event.date|date:"M d, Y" }}</span>
+                            <span><i class="far fa-clock"></i> {{ event.date|time:"g:i A" }}</span>
+                        </div>
+                        
+                        <div class="event-footer">
+                            <div class="event-location">
+                                <i class="fas fa-map-marker-alt"></i> {{ event.location }}
+                            </div>
+                            <div class="event-actions">
+                                {% if event.is_registration_open %}
+                                <a href="{% url 'event_detail' event.slug %}" class="btn-register">Register Now</a>
+                                {% else %}
+                                <span class="btn-closed">Closed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if events.has_other_pages %}
+            <div class="pagination">
+                {% if events.has_previous %}
+                <a href="?page={{ events.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+                {% endif %}
+                
+                {% for num in events.paginator.page_range %}
+                    {% if events.number == num %}
+                    <span class="page-link active">{{ num }}</span>
+                    {% elif num > events.number|add:'-3' and num < events.number|add:'3' %}
+                    <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if events.has_next %}
+                <a href="?page={{ events.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="no-events">
+                <i class="fas fa-calendar-times"></i>
+                <h3>No Events Found</h3>
+                <p>Try adjusting your search filters or check back later.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories-section">
+        <div class="container">
+            <h2 class="section-title">Browse by Category</h2>
+            <div class="categories-grid">
+                {% for category in categories %}
+                <a href="?category={{ category.id }}" class="category-card">
+                   <div class="category-icon" style="background: '{{ category.color }}';">
+                        <i class="{{ category.icon }}"></i>
+                    </div>
+                    <h4>{{ category.name }}</h4>
+                    <p>{{ category.event_set.count }} events</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

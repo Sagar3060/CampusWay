@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Registration - CampusWay{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2><i class="fas fa-graduation-cap"></i> Student Registration</h2>
+                <p>Join as a student to participate in campus events</p>
+            </div>
+            
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="form-errors">
+                    <p>Please correct the errors below:</p>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label for="id_username">Username *</label>
+                    <input type="text" name="username" id="id_username" class="form-control" 
+                           value="{{ form.username.value|default:'' }}" required
+                           placeholder="Choose a username">
+                    {% if form.username.errors %}
+                        <div class="error-text">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_email">Email Address *</label>
+                        <input type="email" name="email" id="id_email" class="form-control" 
+                               value="{{ form.email.value|default:'' }}" required
+                               placeholder="your.email@example.com">
+                        {% if form.email.errors %}
+                            <div class="error-text">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_phone_number">Phone Number *</label>
+                        <input type="tel" name="phone_number" id="id_phone_number" class="form-control" 
+                               value="{{ form.phone_number.value|default:'' }}" required
+                               placeholder="+91 9876543210">
+                        {% if form.phone_number.errors %}
+                            <div class="error-text">{{ form.phone_number.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_roll_no">Roll Number *</label>
+                        <input type="text" name="roll_no" id="id_roll_no" class="form-control" 
+                               value="{{ form.roll_no.value|default:'' }}" required
+                               placeholder="e.g., CS2023001">
+                        {% if form.roll_no.errors %}
+                            <div class="error-text">{{ form.roll_no.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_department">Department *</label>
+                        <select name="department" id="id_department" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <option value="Computer Science" {% if form.department.value == "Computer Science" %}selected{% endif %}>Computer Science</option>
+                            <option value="Electronics" {% if form.department.value == "Electronics" %}selected{% endif %}>Electronics</option>
+                            <option value="Mechanical" {% if form.department.value == "Mechanical" %}selected{% endif %}>Mechanical</option>
+                            <option value="Civil" {% if form.department.value == "Civil" %}selected{% endif %}>Civil</option>
+                            <option value="Electrical" {% if form.department.value == "Electrical" %}selected{% endif %}>Electrical</option>
+                            <option value="Information Technology" {% if form.department.value == "Information Technology" %}selected{% endif %}>Information Technology</option>
+                            <option value="Business Administration" {% if form.department.value == "Business Administration" %}selected{% endif %}>Business Administration</option>
+                            <option value="Commerce" {% if form.department.value == "Commerce" %}selected{% endif %}>Commerce</option>
+                            <option value="Arts" {% if form.department.value == "Arts" %}selected{% endif %}>Arts</option>
+                            <option value="Science" {% if form.department.value == "Science" %}selected{% endif %}>Science</option>
+                        </select>
+                        {% if form.department.errors %}
+                            <div class="error-text">{{ form.department.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_year">Year of Study *</label>
+                    <select name="year" id="id_year" class="form-control" required>
+                        <option value="">Select Year</option>
+                        <option value="1" {% if form.year.value == "1" %}selected{% endif %}>First Year</option>
+                        <option value="2" {% if form.year.value == "2" %}selected{% endif %}>Second Year</option>
+                        <option value="3" {% if form.year.value == "3" %}selected{% endif %}>Third Year</option>
+                        <option value="4" {% if form.year.value == "4" %}selected{% endif %}>Fourth Year</option>
+                        <option value="5" {% if form.year.value == "5" %}selected{% endif %}>Fifth Year</option>
+                    </select>
+                    {% if form.year.errors %}
+                        <div class="error-text">{{ form.year.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_password1">Password *</label>
+                        <div class="password-input">
+                            <input type="password" name="password1" id="id_password1" class="form-control" 
+                                   required placeholder="Create a password">
+                            <button type="button" class="toggle-password" onclick="togglePassword('id_password1')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="password-strength-bar"></div>
+                            </div>
+                            <span class="strength-text" id="password-strength-text">Password strength</span>
+                        </div>
+                        {% if form.password1.errors %}
+                            <div class="error-text">{{ form.password1.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_password2">Confirm Password *</label>
+                        <div class="password-input">
+                            <input type="password" name="password2" id="id_password2" class="form-control" 
+                                   required placeholder="Confirm your password">
+                            <button type="button" class="toggle-password" onclick="togglePassword('id_password2')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}
+                            <div class="error-text">{{ form.password2.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group terms">
+                    <label class="checkbox">
+                        <input type="checkbox" name="terms" required>
+                        <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Create Student Account
+                </button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+            
+            <div class="auth-footer">
+                <a href="{% url 'login' %}" class="btn-secondary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Sign In Instead
+                </a>
+                <p class="back-link">
+                    <a href="{% url 'register' %}"><i class="fas fa-arrow-left"></i> Back to Role Selection</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.password-input {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+}
+
+.password-strength {
+    margin-top: 8px;
+}
+
+.strength-bar {
+    height: 4px;
+    background: #e9ecef;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.strength-fill {
+    height: 100%;
+    width: 0%;
+    background: #dc3545;
+    border-radius: 2px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.strength-text {
+    font-size: 12px;
+    color: #666;
+}
+
+.terms {
+    margin: 1.5rem 0;
+}
+
+.terms a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.terms a:hover {
+    text-decoration: underline;
+}
+
+.back-link {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.back-link a {
+    color: var(--gray);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.back-link a:hover {
+    color: var(--primary);
+}
+</style>
+
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = field.parentNode.querySelector('i');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+function checkPasswordStrength(password) {
+    let strength = 0;
+    
+    // Length check
+    if (password.length >= 8) strength += 1;
+    
+    // Contains lowercase
+    if (/[a-z]/.test(password)) strength += 1;
+    
+    // Contains uppercase
+    if (/[A-Z]/.test(password)) strength += 1;
+    
+    // Contains numbers
+    if (/[0-9]/.test(password)) strength += 1;
+    
+    // Contains special characters
+    if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+    
+    return strength;
+}
+
+document.getElementById('id_password1').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const strength = checkPasswordStrength(password);
+    const bar = document.getElementById('password-strength-bar');
+    const text = document.getElementById('password-strength-text');
+    
+    let width = 0;
+    let color = '#dc3545';
+    let message = 'Very Weak';
+    
+    switch(strength) {
+        case 1:
+            width = 20;
+            color = '#dc3545';
+            message = 'Very Weak';
+            break;
+        case 2:
+            width = 40;
+            color = '#ffc107';
+            message = 'Weak';
+            break;
+        case 3:
+            width = 60;
+            color = '#ffc107';
+            message = 'Fair';
+            break;
+        case 4:
+            width = 80;
+            color = '#28a745';
+            message = 'Good';
+            break;
+        case 5:
+            width = 100;
+            color = '#28a745';
+            message = 'Strong';
+            break;
+    }
+    
+    bar.style.width = width + '%';
+    bar.style.backgroundColor = color;
+    text.textContent = message;
+    text.style.color = color;
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    
+    if (password1 !== password2) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+        return false;
+    }
+    
+    if (password1.length < 8) {
+        e.preventDefault();
+        alert('Password must be at least 8 characters long!');
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}

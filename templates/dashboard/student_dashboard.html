@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - CampusWay{% endblock %}
+
+{% block content %}
+<div class="dashboard student-dashboard">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="dashboard-title">
+                <h1><i class="fas fa-user-graduate"></i> Student Dashboard</h1>
+                <p>Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+            </div>
+            <div class="dashboard-actions">
+                <button class="btn-action" onclick="location.href='{% url 'event_list' %}'">
+                    <i class="fas fa-calendar-plus"></i> Browse Events
+                </button>
+                <button class="btn-action" onclick="location.href='{% url 'my_events' %}'">
+                    <i class="fas fa-ticket-alt"></i> My Registrations
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <section class="dashboard-stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4361ee;">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ total_registered|default:"0" }}</h3>
+                        <p>Registered Events</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #7209b7;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ attended_events|default:"0" }}</h3>
+                        <p>Events Attended</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f72585;">
+                        <i class="fas fa-bookmark"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ bookmarked_events|default:"0" }}</h3>
+                        <p>Bookmarked Events</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4cc9f0;">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ certificates|default:"0" }}</h3>
+                        <p>Certificates</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- Left Column -->
+                <div class="dashboard-left">
+                    <!-- Upcoming Registered Events -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-day"></i> Upcoming Events</h3>
+                            <a href="{% url 'event_list' %}" class="view-all">Browse More</a>
+                        </div>
+                        <div class="card-body">
+                            {% if upcoming_events %}
+                            <div class="events-list compact">
+                                {% for event in upcoming_events %}
+                                <div class="event-item">
+                                    <div class="event-img">
+                                        {% if event.image %}
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                                        {% else %}
+                                        <div class="event-img-placeholder">
+                                            <i class="fas fa-calendar"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="event-details">
+                                        <h4>{{ event.title }}</h4>
+                                        <div class="event-meta">
+                                            <span><i class="far fa-calendar"></i> {{ event.date|date:"M d, Y" }}</span>
+                                            <span><i class="far fa-clock"></i> {{ event.date|time:"g:i A" }}</span>
+                                        </div>
+                                        <div class="event-location">
+                                            <i class="fas fa-map-marker-alt"></i> {{ event.location }}
+                                        </div>
+                                        {% if event in registered_events %}
+                                        <span class="registered-badge">
+                                            <i class="fas fa-check-circle"></i> Registered
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="event-actions">
+                                        {% if event in registered_events %}
+                                        <a href="{% url 'event_detail' event.slug %}" class="btn-small">View</a>
+                                        {% else %}
+                                        <a href="{% url 'event_detail' event.slug %}" class="btn-small primary">Register</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-times"></i>
+                                <p>No upcoming events available.</p>
+                                <a href="{% url 'event_list' %}" class="btn-primary">Browse Events</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- My Events -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-ticket-alt"></i> My Registrations</h3>
+                            <a href="{% url 'my_events' %}" class="view-all">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% if upcoming_registrations or past_registrations %}
+                            <div class="registrations-tabs">
+                                <button class="tab-btn active" onclick="switchTab('upcoming')">Upcoming</button>
+                                <button class="tab-btn" onclick="switchTab('past')">Past</button>
+                            </div>
+                            
+                            <div id="upcomingTab" class="tab-content active">
+                                <div class="registrations-list">
+                                    {% for registration in upcoming_registrations %}
+                                    <div class="registration-item">
+                                        <div class="event-info">
+                                            <h4>{{ registration.event.title }}</h4>
+                                            <div class="event-meta">
+                                                <span><i class="far fa-calendar"></i> {{ registration.event.date|date:"M d, Y" }}</span>
+                                                <span><i class="fas fa-map-marker-alt"></i> {{ registration.event.location }}</span>
+                                            </div>
+                                            <div class="registration-status {{ registration.status }}">
+                                                <i class="fas fa-circle"></i> {{ registration.status|title }}
+                                            </div>
+                                        </div>
+                                        <div class="registration-actions">
+                                            <a href="{% url 'event_detail' registration.event.slug %}" class="btn-small">View</a>
+                                            {% if registration.status == 'registered' %}
+                                            <button class="btn-small danger" onclick="cancelRegistration('{{ registration.event.slug }}')">
+                                                Cancel
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="empty-state small">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <p>No upcoming registrations</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div id="pastTab" class="tab-content">
+                                <div class="registrations-list">
+                                    {% for registration in past_registrations %}
+                                    <div class="registration-item">
+                                        <div class="event-info">
+                                            <h4>{{ registration.event.title }}</h4>
+                                            <div class="event-meta">
+                                                <span><i class="far fa-calendar"></i> {{ registration.event.date|date:"M d, Y" }}</span>
+                                                {% if registration.attended %}
+                                                <span class="attended-badge">
+                                                    <i class="fas fa-check-circle"></i> Attended
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            {% if registration.rating %}
+                                            <div class="event-rating">
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= registration.rating %}
+                                                    <i class="fas fa-star"></i>
+                                                    {% else %}
+                                                    <i class="far fa-star"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="registration-actions">
+                                            <a href="{% url 'event_detail' registration.event.slug %}" class="btn-small">View</a>
+                                            {% if not registration.rating %}
+                                            <button class="btn-small primary" onclick="rateEvent('{{ registration.event.slug }}')">
+                                                Rate
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="empty-state small">
+                                        <i class="fas fa-history"></i>
+                                        <p>No past registrations</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-ticket-alt"></i>
+                                <p>You haven't registered for any events yet.</p>
+                                <a href="{% url 'event_list' %}" class="btn-primary">Find Events</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="dashboard-right">
+                    <!-- Profile Summary -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user-circle"></i> Profile</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="profile-summary">
+                                <div class="profile-avatar">
+                                    {% if user.profile_picture %}
+                                    <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                                    {% else %}
+                                    <div class="avatar-placeholder">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="profile-info">
+                                    <h3>{{ user.get_full_name|default:user.username }}</h3>
+                                    <span class="role-badge student">Student</span>
+                                    <div class="profile-details">
+                                        <p><i class="fas fa-envelope"></i> {{ user.email }}</p>
+                                        {% if user.roll_no %}
+                                        <p><i class="fas fa-id-card"></i> {{ user.roll_no }}</p>
+                                        {% endif %}
+                                        {% if user.department %}
+                                        <p><i class="fas fa-building"></i> {{ user.department }}</p>
+                                        {% endif %}
+                                        {% if user.year %}
+                                        <p><i class="fas fa-graduation-cap"></i> Year {{ user.year }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="profile-stats">
+                                <div class="stat">
+                                    <h4>{{ total_registered|default:"0" }}</h4>
+                                    <p>Events</p>
+                                </div>
+                                <div class="stat">
+                                    <h4>{{ certificates|default:"0" }}</h4>
+                                    <p>Certificates</p>
+                                </div>
+                                <div class="stat">
+                                    <h4>{{ bookmarked_events|default:"0" }}</h4>
+                                    <p>Bookmarks</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Events -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-star"></i> Recommended For You</h3>
+                        </div>
+                        <div class="card-body">
+                            {% if recommended_events %}
+                            <div class="recommended-events">
+                                {% for event in recommended_events %}
+                                <a href="{% url 'event_detail' event.slug %}" class="recommended-event">
+                                    <div class="recommended-img">
+                                        {% if event.image %}
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                                        {% endif %}
+                                    </div>
+                                    <div class="recommended-content">
+                                        <h4>{{ event.title }}</h4>
+                                        <p><i class="far fa-calendar"></i> {{ event.date|date:"M d" }}</p>
+                                        <p><i class="fas fa-map-marker-alt"></i> {{ event.location|truncatechars:15 }}</p>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="empty-state small">
+                                <i class="fas fa-magic"></i>
+                                <p>No recommendations yet</p>
+                                <p class="small">Register for events to get personalized recommendations!</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-link"></i> Quick Links</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-links">
+                                <a href="{% url 'event_list' %}" class="quick-link">
+                                    <i class="fas fa-search"></i>
+                                    <span>Browse Events</span>
+                                </a>
+                                <a href="{% url 'my_events' %}" class="quick-link">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    <span>My Registrations</span>
+                                </a>
+                                <a href="#" class="quick-link">
+                                    <i class="fas fa-bookmark"></i>
+                                    <span>Bookmarks</span>
+                                </a>
+                                <a href="#" class="quick-link">
+                                    <i class="fas fa-certificate"></i>
+                                    <span>Certificates</span>
+                                </a>
+                                <a href="#" class="quick-link">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>Event Calendar</span>
+                                </a>
+                                <a href="#" class="quick-link">
+                                    <i class="fas fa-cog"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bell"></i> Notifications</h3>
+                        </div>
+                        <div class="card-body">
+                            {% if notifications %}
+                            <div class="notifications-list">
+                                {% for notification in notifications|slice:":3" %}
+                                <div class="notification-item">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-info-circle"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <p>{{ notification.message|default:"New notification" }}</p>
+                                        <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if notifications|length > 3 %}
+                            <a href="#" class="view-all-notifications">View all notifications</a>
+                            {% endif %}
+                            {% else %}
+                            <div class="empty-state small">
+                                <i class="fas fa-bell-slash"></i>
+                                <p>No notifications</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase().includes(tabName)) {
+            btn.classList.add('active');
+        }
+    });
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+        if (content.id === tabName + 'Tab') {
+            content.classList.add('active');
+        }
+    });
+}
+
+function cancelRegistration(eventSlug) {
+    if (confirm('Are you sure you want to cancel your registration?')) {
+        window.location.href = `/events/${eventSlug}/cancel/`;
+    }
+}
+
+function rateEvent(eventSlug) {
+    const rating = prompt('Rate this event (1-5 stars):');
+    if (rating >= 1 && rating <= 5) {
+        alert('Rating submitted: ' + rating + ' stars');
+    }
+}
+</script>
+{% endblock %}

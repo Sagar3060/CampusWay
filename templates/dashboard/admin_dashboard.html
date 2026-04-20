@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - CampusWay{% endblock %}
+
+{% block content %}
+<div class="dashboard admin-dashboard">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="dashboard-title">
+                <h1><i class="fas fa-user-shield"></i> Admin Dashboard</h1>
+                <p>Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+            </div>
+            <div class="dashboard-actions">
+                <button class="btn-action" onclick="location.href='{% url 'create_event' %}'">
+                    <i class="fas fa-plus"></i> Create Event
+                </button>
+                <button class="btn-action" onclick="location.href='/admin/'">
+                    <i class="fas fa-cog"></i> Admin Panel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <section class="dashboard-stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4361ee;">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ total_events|default:"0" }}</h3>
+                        <p>Total Events</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #7209b7;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ total_users|default:"0" }}</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f72585;">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ total_registrations|default:"0" }}</h3>
+                        <p>Total Registrations</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4cc9f0;">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ pending_staff|length|default:"0" }}</h3>
+                        <p>Pending Staff</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- Left Column -->
+                <div class="dashboard-left">
+                    <!-- Recent Events -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-clock"></i> Recent Events</h3>
+                            <a href="{% url 'event_list' %}" class="view-all">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_events %}
+                            <div class="events-list">
+                                {% for event in recent_events %}
+                                <div class="event-item">
+                                    <div class="event-img">
+                                        {% if event.image %}
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                                        {% else %}
+                                        <div class="event-img-placeholder">
+                                            <i class="fas fa-calendar"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="event-details">
+                                        <h4>{{ event.title }}</h4>
+                                        <p><i class="far fa-calendar"></i> {{ event.date|date:"M d, Y" }}</p>
+                                        <p><i class="fas fa-user"></i> {{ event.created_by.username }}</p>
+                                    </div>
+                                    <div class="event-actions">
+                                        <a href="{% url 'event_detail' event.slug %}" class="btn-small">View</a>
+                                        {% if user.role == 'admin' or user == event.created_by %}
+                                        <a href="{% url 'edit_event' event.slug %}" class="btn-small edit">Edit</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-times"></i>
+                                <p>No events created yet.</p>
+                                <a href="{% url 'create_event' %}" class="btn-primary">Create First Event</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Pending Staff Approvals -->
+                    {% if pending_staff %}
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user-clock"></i> Pending Staff Approvals</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="users-list">
+                                {% for staff in pending_staff %}
+                                <div class="user-item">
+                                    <div class="user-info">
+                                        <div class="user-avatar">
+                                            {% if staff.profile_picture %}
+                                            <img src="{{ staff.profile_picture.url }}" alt="{{ staff.username }}">
+                                            {% else %}
+                                            <i class="fas fa-user-circle"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <h4>{{ staff.get_full_name|default:staff.username }}</h4>
+                                            <p>{{ staff.email }}</p>
+                                            {% if staff.department %}
+                                            <p><strong>Department:</strong> {{ staff.department }}</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="user-actions">
+                                        <button class="btn-small success" onclick="approveStaff('{{ staff.id }}')">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                        <button class="btn-small danger" onclick="rejectStaff('{{ staff.id }}')">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Right Column -->
+                <div class="dashboard-right">
+                    <!-- Quick Actions -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions">
+                                <a href="{% url 'create_event' %}" class="quick-action">
+                                    <div class="action-icon">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <h4>Create Event</h4>
+                                        <p>Organize a new campus event</p>
+                                    </div>
+                                </a>
+                                
+                                <a href="{% url 'admin:auth_user_changelist' %}" class="quick-action">
+                                    <div class="action-icon">
+                                        <i class="fas fa-users-cog"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <h4>Manage Users</h4>
+                                        <p>View and manage all users</p>
+                                    </div>
+                                </a>
+                                
+                                <a href="{% url 'event_list' %}" class="quick-action">
+                                    <div class="action-icon">
+                                        <i class="fas fa-calendar-check"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <h4>Browse Events</h4>
+                                        <p>View all campus events</p>
+                                    </div>
+                                </a>
+                                
+                                <a href="#" class="quick-action">
+                                    <div class="action-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <div class="action-text">
+                                        <h4>View Analytics</h4>
+                                        <p>Event statistics & reports</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Status -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-server"></i> System Status</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-list">
+                                <div class="status-item success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <div>
+                                        <h4>Database</h4>
+                                        <p>Connected and running</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="status-item success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <div>
+                                        <h4>Authentication</h4>
+                                        <p>System is secure</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="status-item warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <div>
+                                        <h4>Storage</h4>
+                                        <p>85% of space used</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="status-item success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <div>
+                                        <h4>Backup</h4>
+                                        <p>Last backup: Today</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-user-plus"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>New user registered</strong></p>
+                                        <span class="activity-time">2 minutes ago</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-calendar-plus"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Event "Web Workshop" created</strong></p>
+                                        <span class="activity-time">1 hour ago</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Staff account approved</strong></p>
+                                        <span class="activity-time">3 hours ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveStaff(userId) {
+    if (confirm('Are you sure you want to approve this staff member?')) {
+        alert('Staff approval functionality needs to be implemented in views.py');
+    }
+}
+
+function rejectStaff(userId) {
+    if (confirm('Are you sure you want to reject this staff member?')) {
+        alert('Staff rejection functionality needs to be implemented in views.py');
+    }
+}
+</script>
+{% endblock %}
